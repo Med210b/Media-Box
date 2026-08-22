@@ -85,16 +85,6 @@ export const Settings: React.FC = () => {
           </div>
         ))}
 
-        <div className="bg-blue-50 dark:bg-blue-900/10 rounded-[2rem] p-8 border border-blue-100 dark:border-blue-900/30 flex flex-col md:flex-row items-center justify-between gap-6">
-          <div className="text-center md:text-left">
-            <h4 className="text-lg font-bold text-blue-900 dark:text-blue-100">Need more storage?</h4>
-            <p className="text-sm text-blue-700/70 dark:text-blue-300/70">Upgrade your plan to get up to 2 TB of storage and advanced collaboration tools.</p>
-          </div>
-          <button className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-2xl font-bold shadow-lg shadow-blue-200 dark:shadow-none transition-all whitespace-nowrap">
-            Upgrade Plan
-          </button>
-        </div>
-
         <div className="flex items-center justify-center gap-4 pt-4 text-slate-400 text-xs font-medium">
           <button className="hover:text-slate-600 dark:hover:text-slate-300 transition-colors">Terms of Service</button>
           <span>•</span>

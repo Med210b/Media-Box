@@ -108,7 +108,8 @@ export const FileManager: React.FC = () => {
     if (activeSection !== 'files' && activeSection !== 'dashboard' && activeSection !== 'category') return [];
     
     return folders.filter(f => {
-      const matchesParent = activeSection === 'category' ? f.parentId === null : f.parentId === currentFolderId;
+      const matchesParent = f.parentId === currentFolderId;
+      const matchesCategory = activeSection === 'category' ? f.category === activeCategory : true;
       const matchesSearch = f.name.toLowerCase().includes(searchQuery.toLowerCase());
       const matchesAlpha = alphaFilter === '#' 
         ? !/^[a-zA-Z]/.test(f.name) 
@@ -116,7 +117,7 @@ export const FileManager: React.FC = () => {
         ? f.name.toUpperCase().startsWith(alphaFilter) 
         : true;
       
-      return matchesParent && matchesSearch && matchesAlpha;
+      return matchesParent && matchesCategory && matchesSearch && matchesAlpha;
     });
   }, [folders, currentFolderId, activeSection, searchQuery, alphaFilter]);
 
@@ -130,7 +131,7 @@ export const FileManager: React.FC = () => {
     } else if (activeSection === 'trash') {
       baseFiles = files.filter(f => f.isDeleted);
     } else if (activeSection === 'category') {
-      baseFiles = baseFiles.filter(f => f.category === activeCategory);
+      baseFiles = baseFiles.filter(f => f.category === activeCategory && f.folderId === currentFolderId);
     } else if (activeSection === 'files') {
       baseFiles = baseFiles.filter(f => f.folderId === currentFolderId);
     }

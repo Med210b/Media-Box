@@ -89,6 +89,21 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [isZipping, setIsZipping] = useState(false);
   const hasLoadedStorage = useRef(false);
 
+  const namesMatch = (first: string, second: string) => first.trim().localeCompare(second.trim(), undefined, { sensitivity: 'accent' }) === 0;
+  const getCopyName = (file: FileMetadata, targetFolderId: string | null, currentFiles: FileMetadata[] = files) => {
+    const extension = file.extension ? `.${file.extension}` : '';
+    const baseName = extension && file.name.toLowerCase().endsWith(extension.toLowerCase())
+      ? file.name.slice(0, -extension.length)
+      : file.name;
+    let copyNumber = 1;
+    let candidate = `${baseName} (copy)${extension}`;
+    while (currentFiles.some(item => item.folderId === targetFolderId && namesMatch(item.name, candidate))) {
+      copyNumber += 1;
+      candidate = `${baseName} (copy ${copyNumber})${extension}`;
+    }
+    return candidate;
+  };
+
   // Load from localStorage on mount
   useEffect(() => {
     const initializeStorage = async () => {
@@ -172,8 +187,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const setCurrentFolderId = (id: string | null) => {
     setCurrentFolderIdState(id);
-    setActiveSectionState('files');
-    setActiveCategoryState(undefined);
+    const folderCategory = id ? folders.find(folder => folder.id === id)?.category : activeCategory;
+    if (folderCategory) {
+      setActiveSectionState('category');
+      setActiveCategoryState(folderCategory);
+    } else {
+      setActiveSectionState('files');
+      setActiveCategoryState(undefined);
+    }
     setSelectedIds([]); // Clear selection
   };
 
@@ -272,10 +293,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const createFolder = (name: string, parentId: string | null, description?: string) => {
+    const cleanName = name.trim();
+    if (!cleanName) return;
+    if (folders.some(folder => folder.parentId === parentId && namesMatch(folder.name, cleanName))) {
+      window.alert('A folder with this name already exists here. Choose a different name.');
+      return;
+    }
+    const parentCategory = parentId ? folders.find(folder => folder.id === parentId)?.category : activeCategory;
     const newFolder: Folder = {
       id: `f-${Date.now()}`,
-      name,
+      name: cleanName,
       parentId,
+      category: parentCategory,
       description,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString()
@@ -286,6 +315,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const renameFolder = (folderId: string, newName: string) => {
     const name = newName.trim();
     if (!name) return;
+    const folder = folders.find(item => item.id === folderId);
+    if (!folder) return;
+    if (folders.some(item => item.id !== folderId && item.parentId === folder.parentId && namesMatch(item.name, name))) {
+      window.alert('A folder with this name already exists here. Choose a different name.');
+      return;
+    }
     setFolders(prev => prev.map(folder => folder.id === folderId
       ? { ...folder, name, updatedAt: new Date().toISOString() }
       : folder));
@@ -311,11 +346,25 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const renameFile = (fileId: string, newName: string) => {
-    setFiles(prev => prev.map(f => f.id === fileId ? { ...f, name: newName, updatedAt: new Date().toISOString() } : f));
+    const name = newName.trim();
+    const file = files.find(item => item.id === fileId);
+    if (!file || !name) return;
+    if (files.some(item => item.id !== fileId && item.folderId === file.folderId && namesMatch(item.name, name))) {
+      window.alert('A file with this name already exists in this folder. Choose a different name.');
+      return;
+    }
+    setFiles(prev => prev.map(f => f.id === fileId ? { ...f, name, updatedAt: new Date().toISOString() } : f));
   };
 
   const moveFile = (fileId: string, targetFolderId: string | null) => {
-    setFiles(prev => prev.map(f => f.id === fileId ? { ...f, folderId: targetFolderId, updatedAt: new Date().toISOString() } : f));
+    const file = files.find(item => item.id === fileId);
+    if (!file) return;
+    if (files.some(item => item.id !== fileId && item.folderId === targetFolderId && namesMatch(item.name, file.name))) {
+      window.alert('A file with this name already exists in the destination folder.');
+      return;
+    }
+    const targetCategory = targetFolderId ? folders.find(folder => folder.id === targetFolderId)?.category : undefined;
+    setFiles(prev => prev.map(f => f.id === fileId ? { ...f, folderId: targetFolderId, category: targetCategory ?? f.category, updatedAt: new Date().toISOString() } : f));
   };
 
   const moveFolder = (folderId: string, targetFolderId: string | null) => {
@@ -344,7 +393,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const newFile: FileMetadata = {
       ...original,
       id,
-      name: `${original.name.split('.')[0]} (copy).${original.extension}`,
+      name: getCopyName(original, targetFolderId),
       folderId: targetFolderId,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
@@ -376,7 +425,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const newFile: FileMetadata = {
         ...original,
         id,
-        name: `${original.name.split('.')[0]} (copy).${original.extension}`,
+        name: getCopyName(original, targetFolderId, [...files, ...newFiles]),
         folderId: targetFolderId,
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
@@ -403,7 +452,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const uploadFiles = async (newFiles: File[]) => {
-    const uploadedFiles: FileMetadata[] = await Promise.all(newFiles.map(async file => {
+    const existingNames = new Set(files.filter(file => file.folderId === currentFolderId).map(file => file.name.trim().toLocaleLowerCase()));
+    const acceptedFiles = newFiles.filter(file => {
+      const name = file.name.trim().toLocaleLowerCase();
+      if (existingNames.has(name)) return false;
+      existingNames.add(name);
+      return true;
+    });
+    if (acceptedFiles.length !== newFiles.length) {
+      window.alert('Files with duplicate names were skipped. Each file name must be unique within its folder.');
+    }
+    const folderCategory = currentFolderId ? folders.find(folder => folder.id === currentFolderId)?.category : activeCategory;
+    const uploadedFiles: FileMetadata[] = await Promise.all(acceptedFiles.map(async file => {
       const extension = file.name.split('.').pop() || '';
       let type: FileMetadata['type'] = 'other';
       let category = 'Others';
@@ -421,6 +481,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         type = 'document';
         category = 'Documents';
       }
+
+      if (folderCategory) category = folderCategory;
 
       const id = `file-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
       

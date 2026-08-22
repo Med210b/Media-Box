@@ -24,6 +24,7 @@ export interface Folder {
   id: string;
   name: string;
   parentId: string | null;
+  category?: string;
   description?: string;
   createdAt: string;
   updatedAt: string;
