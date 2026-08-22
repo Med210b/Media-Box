@@ -6,7 +6,7 @@ export const fileService = {
    * Generates a persistent shareable URL for a file
    */
   getShareUrl: (fileId: string): string => {
-    return `${window.location.origin}${window.location.pathname}?share=${fileId}`;
+    return `https://med210b.github.io/Media-Box/?share=${encodeURIComponent(fileId)}`;
   },
 
   /**

@@ -2,5 +2,5 @@
   "name": "MediaBox",
   "description": "A professional digital asset and file management application for organizing images, videos, and documents.",
   "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "majorCapabilities": []
 }
