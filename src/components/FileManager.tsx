@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { 
   Plus, 
+  ArrowLeft,
   Upload, 
   LayoutGrid, 
   List, 
@@ -165,11 +166,28 @@ export const FileManager: React.FC = () => {
     }
   };
 
+  const handleBack = () => {
+    if (!currentFolderId) return;
+    const currentFolder = folders.find(folder => folder.id === currentFolderId);
+    setCurrentFolderId(currentFolder?.parentId ?? null);
+  };
+
   return (
     <div className="space-y-6">
       {/* Action Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
+        <div className="flex items-start gap-3 min-w-0">
+          {currentFolderId && (
+            <button
+              onClick={handleBack}
+              className="mt-1 shrink-0 p-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none"
+              aria-label="Go back to the previous folder"
+              title="Back"
+            >
+              <ArrowLeft size={20} />
+            </button>
+          )}
+          <div className="min-w-0">
           <nav className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-1">
             {breadcrumbs.map((crumb, idx) => (
               <React.Fragment key={idx}>
@@ -194,6 +212,7 @@ export const FileManager: React.FC = () => {
           <h2 className="text-3xl font-black tracking-tight text-slate-900 dark:text-white">
             {breadcrumbs[breadcrumbs.length - 1].name}
           </h2>
+          </div>
         </div>
 
         <div className="flex items-center gap-3">

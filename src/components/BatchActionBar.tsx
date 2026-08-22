@@ -55,8 +55,8 @@ export const BatchActionBar: React.FC = () => {
         exit={{ y: 100, opacity: 0 }}
         className="fixed bottom-8 left-1/2 -translate-x-1/2 z-50"
       >
-        <div className="bg-slate-900 text-white px-6 py-4 rounded-3xl shadow-2xl flex items-center gap-6 min-w-[400px]">
-          <div className="flex items-center gap-4 pr-6 border-r border-slate-700">
+        <div className="w-[calc(100vw-2rem)] max-w-3xl bg-slate-900 text-white px-4 py-3 sm:px-6 sm:py-4 rounded-3xl shadow-2xl flex flex-wrap items-center gap-3 sm:gap-6">
+          <div className="flex items-center gap-3 sm:gap-4 sm:pr-6 sm:border-r border-slate-700">
             <button 
               onClick={handleSelectAll}
               className="p-1 rounded hover:bg-slate-800 transition-colors focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none"
@@ -75,7 +75,7 @@ export const BatchActionBar: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-1 items-center justify-center gap-1 sm:gap-2">
             <button 
               onClick={handlePreview}
               className="flex items-center gap-2 px-4 py-2 rounded-xl hover:bg-slate-800 transition-all text-sm font-bold focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none"

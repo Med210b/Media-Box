@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Search, Bell, HelpCircle, User, LogOut, Settings, Menu, Moon, Sun, Monitor, Upload } from 'lucide-react';
 import { useApp } from '../contexts/AppContext';
 import { motion, AnimatePresence } from 'motion/react';
+import { InstallAppButton } from './InstallAppButton';
 
 export const Header: React.FC<{ onMenuClick: () => void }> = ({ onMenuClick }) => {
   const { searchQuery, setSearchQuery, theme, setTheme, setIsUploadModalOpen } = useApp();
@@ -36,6 +37,7 @@ export const Header: React.FC<{ onMenuClick: () => void }> = ({ onMenuClick }) =
       </div>
 
       <div className="flex items-center gap-2 md:gap-4">
+        <InstallAppButton />
         <button 
           onClick={() => setIsUploadModalOpen(true)}
           className="hidden sm:flex items-center gap-2 px-4 py-2 bg-blue-600 text-white text-xs font-black uppercase tracking-widest rounded-full hover:bg-blue-700 transition-all shadow-md shadow-blue-200 dark:shadow-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:outline-none"
