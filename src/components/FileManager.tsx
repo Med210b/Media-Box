@@ -119,7 +119,7 @@ export const FileManager: React.FC = () => {
       
       return matchesParent && matchesCategory && matchesSearch && matchesAlpha;
     });
-  }, [folders, currentFolderId, activeSection, searchQuery, alphaFilter]);
+  }, [folders, currentFolderId, activeSection, activeCategory, searchQuery, alphaFilter]);
 
   const filteredFiles = useMemo(() => {
     let baseFiles = files.filter(f => !f.isDeleted);
