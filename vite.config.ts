@@ -5,6 +5,8 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
+    // GitHub Pages serves this repository under /Media-Box/ rather than the domain root.
+    base: '/Media-Box/',
     plugins: [react(), tailwindcss()],
     resolve: {
       alias: {
