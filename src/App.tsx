@@ -20,6 +20,8 @@ import { BatchActionBar } from './components/BatchActionBar';
 import { SharedFileView } from './components/SharedFileView';
 import { FileMetadata } from './types';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
+import { AuthProvider, useAuth } from './contexts/AuthContext';
+import { AuthPage } from './components/AuthPage';
 
 const MainLayout = () => {
   const { 
@@ -115,8 +117,9 @@ const MainLayout = () => {
   );
 };
 
-export default function App() {
+const AuthenticatedApp = () => {
   const [shareId, setShareId] = useState<string | null>(null);
+  const { user, isLoading, isConfigured } = useAuth();
 
   React.useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -126,9 +129,11 @@ export default function App() {
     }
   }, []);
 
-  return (
-    <AppProvider>
-      {shareId ? <SharedFileView shareId={shareId} /> : <MainLayout />}
-    </AppProvider>
-  );
+  if (isLoading) return <div className="min-h-screen grid place-items-center bg-slate-950 text-white font-bold">Loading MediaBox…</div>;
+  if (!user) return <AuthPage isConfigured={isConfigured} />;
+  return <AppProvider>{shareId ? <SharedFileView shareId={shareId} /> : <MainLayout />}</AppProvider>;
+};
+
+export default function App() {
+  return <AuthProvider><AuthenticatedApp /></AuthProvider>;
 }
