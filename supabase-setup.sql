@@ -35,6 +35,9 @@ insert into storage.buckets (id, name, public)
 values ('mediabox-files', 'mediabox-files', true)
 on conflict (id) do update set public = true;
 
+drop policy if exists "Authenticated users can upload MediaBox files" on storage.objects;
+drop policy if exists "Authenticated users can update their MediaBox files" on storage.objects;
+
 create policy "Authenticated users can upload MediaBox files"
 on storage.objects for insert to authenticated
 with check (bucket_id = 'mediabox-files' and (storage.foldername(name))[1] = auth.uid()::text);
@@ -59,6 +62,9 @@ create table if not exists public.shared_files (
 
 alter table public.shared_files enable row level security;
 
+drop policy if exists "Users can create their own shared files" on public.shared_files;
+drop policy if exists "Users can view their own shared files" on public.shared_files;
+
 create policy "Users can create their own shared files"
 on public.shared_files for insert to authenticated
 with check (owner_id = auth.uid());
@@ -66,6 +72,9 @@ with check (owner_id = auth.uid());
 create policy "Users can view their own shared files"
 on public.shared_files for select to authenticated
 using (owner_id = auth.uid());
+
+grant insert on public.shared_files to authenticated;
+grant select on public.shared_files to authenticated;
 
 create or replace function public.get_public_share(share_token uuid)
 returns table (token uuid, name text, type text, extension text, size bigint, description text, file_url text)
