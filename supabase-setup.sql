@@ -76,6 +76,57 @@ using (owner_id = auth.uid());
 grant insert on public.shared_files to authenticated;
 grant select on public.shared_files to authenticated;
 
+-- Creates shares securely using the authenticated user's ID from the session.
+create or replace function public.create_public_share(
+  source_file_id text,
+  share_name text,
+  share_type text,
+  share_extension text,
+  share_size bigint,
+  share_description text,
+  share_file_url text
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  new_token uuid;
+begin
+  if auth.uid() is null then
+    raise exception 'Authentication required';
+  end if;
+
+  insert into public.shared_files (
+    owner_id,
+    source_file_id,
+    name,
+    type,
+    extension,
+    size,
+    description,
+    file_url
+  )
+  values (
+    auth.uid(),
+    source_file_id,
+    share_name,
+    share_type,
+    share_extension,
+    share_size,
+    share_description,
+    share_file_url
+  )
+  returning token into new_token;
+
+  return new_token;
+end;
+$$;
+
+revoke all on function public.create_public_share(text, text, text, text, bigint, text, text) from public;
+grant execute on function public.create_public_share(text, text, text, text, bigint, text, text) to authenticated;
+
 create or replace function public.get_public_share(share_token uuid)
 returns table (token uuid, name text, type text, extension text, size bigint, description text, file_url text)
 language sql security definer set search_path = public as $$

@@ -41,23 +41,18 @@ export const fileService = {
     if (uploadError) throw uploadError;
 
     const { data: publicUrlData } = supabase.storage.from('mediabox-files').getPublicUrl(storagePath);
-    const { data: share, error: shareError } = await supabase
-      .from('shared_files')
-      .insert({
-        owner_id: userData.user.id,
-        source_file_id: file.id,
-        name: file.name,
-        type: file.type,
-        extension: file.extension,
-        size: file.size,
-        description: file.description || '',
-        file_url: publicUrlData.publicUrl,
-      })
-      .select('token')
-      .single();
+    const { data: share, error: shareError } = await supabase.rpc('create_public_share', {
+      source_file_id: file.id,
+      share_name: file.name,
+      share_type: file.type,
+      share_extension: file.extension,
+      share_size: file.size,
+      share_description: file.description || '',
+      share_file_url: publicUrlData.publicUrl,
+    });
     if (shareError) throw shareError;
 
-    return fileService.getPublicShareUrl(share.token);
+    return fileService.getPublicShareUrl(share);
   },
 
   getPublicShareUrl: (token: string): string => {
