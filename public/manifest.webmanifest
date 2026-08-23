@@ -1,10 +1,13 @@
 {
   "name": "MediaBox",
   "short_name": "MediaBox",
+  "id": "/Media-Box/",
   "description": "Organize, preview, and share your files with MediaBox.",
   "start_url": "/Media-Box/",
   "scope": "/Media-Box/",
   "display": "standalone",
+  "orientation": "any",
+  "prefer_related_applications": false,
   "background_color": "#f8fafc",
   "theme_color": "#2563eb",
   "icons": [
