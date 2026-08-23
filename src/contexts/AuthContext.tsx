@@ -10,7 +10,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [isLoading, setIsLoading] = useState(true);
   useEffect(() => {
     if (!supabase) { setIsLoading(false); return; }
-    supabase.auth.getSession().then(({ data }) => { setSession(data.session); setIsLoading(false); });
+    supabase.auth.getSession()
+      .then(({ data }) => setSession(data.session))
+      .catch(error => console.error('Unable to restore Supabase session:', error))
+      .finally(() => setIsLoading(false));
     const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => { setSession(nextSession); setIsLoading(false); });
     return () => listener.subscription.unsubscribe();
   }, []);

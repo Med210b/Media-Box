@@ -225,7 +225,7 @@ export const FileCard: React.FC<{ file: FileMetadata; viewMode: ViewMode; onSele
       layout
       whileHover={{ y: -4 }}
       draggable="true"
-      onDragStart={handleDragStart}
+      onDragStartCapture={handleDragStart}
       onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelect(); } }}
       className={`group relative bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-xl p-3 shadow-sm transition-all cursor-pointer focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-none ${isSelected ? 'border-blue-500 ring-1 ring-blue-500 bg-blue-50/30 dark:bg-blue-900/10' : 'border-slate-100 hover:border-blue-200'}`}
       onClick={onSelect}

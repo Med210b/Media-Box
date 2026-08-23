@@ -72,7 +72,7 @@ export const FolderCard: React.FC<{ folder: Folder; onClick: () => void }> = ({ 
     <motion.div
       layout
       draggable
-      onDragStart={handleDragStart}
+      onDragStartCapture={handleDragStart}
       whileHover={{ y: -4 }}
       whileTap={{ scale: 0.98 }}
       onDragOver={handleDragOver}

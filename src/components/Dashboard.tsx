@@ -147,7 +147,7 @@ export const Dashboard: React.FC = () => {
                 <motion.button
                   key={item.id}
                   variants={itemVariants}
-                  whileHover={{ y: -4, shadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }}
+                  whileHover={{ y: -4, boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }}
                   whileTap={{ scale: 0.98 }}
                   onClick={() => setActiveCategory(item.id)}
                   className="p-5 rounded-xl bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 flex flex-col items-start group transition-all text-left shadow-sm hover:border-blue-200"

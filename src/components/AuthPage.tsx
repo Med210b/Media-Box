@@ -16,7 +16,11 @@ export const AuthPage = ({ isConfigured }: { isConfigured: boolean }) => {
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const submit = async (event: React.FormEvent) => {
-    event.preventDefault(); if (!supabase) return;
+    event.preventDefault();
+    if (!supabase) {
+      setError('Supabase is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to .env.local, then restart the dev server.');
+      return;
+    }
     setError(''); setMessage(''); setIsSubmitting(true);
     try {
       if (mode === 'sign-up') {
