@@ -29,3 +29,51 @@ returns text language sql security definer set search_path = public, auth as $$
 $$;
 
 grant execute on function public.resolve_login_email(text) to anon;
+
+-- Public, read-only file sharing. Apply this section to enable links that do not require login.
+insert into storage.buckets (id, name, public)
+values ('mediabox-files', 'mediabox-files', true)
+on conflict (id) do update set public = true;
+
+create policy "Authenticated users can upload MediaBox files"
+on storage.objects for insert to authenticated
+with check (bucket_id = 'mediabox-files' and (storage.foldername(name))[1] = auth.uid()::text);
+
+create policy "Authenticated users can update their MediaBox files"
+on storage.objects for update to authenticated
+using (bucket_id = 'mediabox-files' and (storage.foldername(name))[1] = auth.uid()::text)
+with check (bucket_id = 'mediabox-files' and (storage.foldername(name))[1] = auth.uid()::text);
+
+create table if not exists public.shared_files (
+  token uuid primary key default gen_random_uuid(),
+  owner_id uuid not null references auth.users(id) on delete cascade,
+  source_file_id text not null,
+  name text not null,
+  type text not null,
+  extension text not null default '',
+  size bigint not null default 0,
+  description text not null default '',
+  file_url text not null,
+  created_at timestamptz not null default now()
+);
+
+alter table public.shared_files enable row level security;
+
+create policy "Users can create their own shared files"
+on public.shared_files for insert to authenticated
+with check (owner_id = auth.uid());
+
+create policy "Users can view their own shared files"
+on public.shared_files for select to authenticated
+using (owner_id = auth.uid());
+
+create or replace function public.get_public_share(share_token uuid)
+returns table (token uuid, name text, type text, extension text, size bigint, description text, file_url text)
+language sql security definer set search_path = public as $$
+  select s.token, s.name, s.type, s.extension, s.size, s.description, s.file_url
+  from public.shared_files s
+  where s.token = share_token;
+$$;
+
+revoke all on function public.get_public_share(uuid) from public;
+grant execute on function public.get_public_share(uuid) to anon, authenticated;

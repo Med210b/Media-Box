@@ -18,6 +18,7 @@ import { MoveToModal } from './components/MoveToModal';
 import { ShortcutsModal } from './components/ShortcutsModal';
 import { BatchActionBar } from './components/BatchActionBar';
 import { SharedFileView } from './components/SharedFileView';
+import { PublicSharedFileView } from './components/PublicSharedFileView';
 import { FileMetadata } from './types';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
@@ -118,20 +119,15 @@ const MainLayout = () => {
 };
 
 const AuthenticatedApp = () => {
-  const [shareId, setShareId] = useState<string | null>(null);
   const { user, isLoading, isConfigured } = useAuth();
 
-  React.useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const sId = params.get('share');
-    if (sId) {
-      setShareId(sId);
-    }
-  }, []);
+  const shareToken = new URLSearchParams(window.location.search).get('share');
+
+  if (shareToken) return <PublicSharedFileView shareToken={shareToken} />;
 
   if (isLoading) return <div className="min-h-screen grid place-items-center bg-slate-950 text-white font-bold">Loading MediaBox…</div>;
   if (!user) return <AuthPage isConfigured={isConfigured} />;
-  return <AppProvider>{shareId ? <SharedFileView shareId={shareId} /> : <MainLayout />}</AppProvider>;
+  return <AppProvider><MainLayout /></AppProvider>;
 };
 
 export default function App() {

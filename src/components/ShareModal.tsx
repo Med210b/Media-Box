@@ -6,10 +6,31 @@ import { fileService } from '../services/fileService';
 
 export const ShareModal: React.FC<{ isOpen: boolean; onClose: () => void; file: FileMetadata | null }> = ({ isOpen, onClose, file }) => {
   const [copied, setCopied] = React.useState(false);
+  const [shareUrl, setShareUrl] = React.useState('');
+  const [isPreparing, setIsPreparing] = React.useState(false);
+  const [shareError, setShareError] = React.useState('');
+
+  const prepareShare = async () => {
+    if (!file) return;
+    setIsPreparing(true);
+    setShareError('');
+    try {
+      setShareUrl(await fileService.createPublicShare(file));
+    } catch (error) {
+      setShareError(error instanceof Error ? error.message : 'Unable to create a public share link.');
+    } finally {
+      setIsPreparing(false);
+    }
+  };
+
+  React.useEffect(() => {
+    if (isOpen && file) {
+      setShareUrl('');
+      prepareShare();
+    }
+  }, [isOpen, file?.id]);
 
   if (!file) return null;
-
-  const shareUrl = fileService.getShareUrl(file.id);
 
   const handleNativeShare = async () => {
     const shared = await fileService.shareRawFile(file);
@@ -19,11 +40,13 @@ export const ShareModal: React.FC<{ isOpen: boolean; onClose: () => void; file: 
   };
 
   const handleWhatsAppShare = () => {
-    const url = fileService.getWhatsAppShareLink(file);
-    window.open(url, '_blank');
+    if (!shareUrl) return;
+    const text = `Shared File: ${file.name}\n\nPreview and download it here:\n${shareUrl}`;
+    window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
   };
 
   const handleCopy = () => {
+    if (!shareUrl) return;
     navigator.clipboard.writeText(shareUrl);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
@@ -107,6 +130,8 @@ export const ShareModal: React.FC<{ isOpen: boolean; onClose: () => void; file: 
                 ))}
               </div>
 
+              {shareError && <p className="mb-5 rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-700">{shareError}</p>}
+
               <div className="space-y-4">
                  <div className="flex items-center gap-2 mb-2">
                    <Globe size={14} className="text-slate-400" />
@@ -115,11 +140,12 @@ export const ShareModal: React.FC<{ isOpen: boolean; onClose: () => void; file: 
                  <div className="flex items-center gap-2 p-2 bg-slate-50 dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700">
                     <input 
                       readOnly 
-                      value={shareUrl}
+                      value={isPreparing ? 'Preparing secure link...' : shareUrl}
                       className="flex-1 bg-transparent border-none text-xs text-slate-500 dark:text-slate-400 px-2 outline-none"
                     />
                     <button 
                       onClick={handleCopy}
+                      disabled={!shareUrl || isPreparing}
                       className={`px-4 py-2 rounded-xl font-bold text-xs transition-all flex items-center gap-2 ${copied ? 'bg-green-500 text-white' : 'bg-white dark:bg-slate-900 text-blue-600 shadow-sm hover:shadow-md'}`}
                     >
                       {copied ? <Check size={14} /> : <Copy size={14} />}
