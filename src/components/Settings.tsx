@@ -12,13 +12,26 @@ import {
   Lock,
   Eye,
   SortAsc,
-  Trash2
+  Trash2,
+  LogOut
 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useApp } from '../contexts/AppContext';
+import { useAuth } from '../contexts/AuthContext';
 
 export const Settings: React.FC = () => {
   const { theme, setTheme, viewMode, setViewMode } = useApp();
+  const { signOut } = useAuth();
+  const [isSigningOut, setIsSigningOut] = React.useState(false);
+
+  const handleSignOut = async () => {
+    setIsSigningOut(true);
+    try {
+      await signOut();
+    } finally {
+      setIsSigningOut(false);
+    }
+  };
 
   const sections = [
     {
@@ -93,6 +106,16 @@ export const Settings: React.FC = () => {
           <button className="hover:text-slate-600 dark:hover:text-slate-300 transition-colors">Help Center</button>
         </div>
         <p className="text-center text-slate-300 dark:text-slate-600 text-[10px] font-bold uppercase tracking-widest pb-8">MediaBox v1.0.0 (Public Prototype)</p>
+
+        <button
+          type="button"
+          onClick={handleSignOut}
+          disabled={isSigningOut}
+          className="mx-auto flex items-center gap-2 rounded-xl border border-red-200 px-5 py-3 text-sm font-bold text-red-600 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-red-900/50 dark:text-red-400 dark:hover:bg-red-900/20"
+        >
+          <LogOut size={17} />
+          {isSigningOut ? 'Signing out...' : 'Log out'}
+        </button>
       </div>
     </motion.div>
   );
